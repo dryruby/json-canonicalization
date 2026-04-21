@@ -21,10 +21,10 @@ task specs: :spec
 require 'rspec/core/rake_task'
 desc 'Run specifications'
 RSpec::Core::RakeTask.new do |spec|
-  spec.rspec_opts = %w(--options spec/spec.opts) if File.exists?('spec/spec.opts')
+  spec.rspec_opts = %w(--options spec/spec.opts) if File.exist?('spec/spec.opts')
 end
 
 desc "Run specifications for continuous integration"
 RSpec::Core::RakeTask.new("spec:ci") do |spec|
-  spec.rspec_opts = %w(--options spec/spec.opts) if File.exists?('spec/spec.opts')
+  spec.rspec_opts = %w(--options spec/spec.opts) if File.exist?('spec/spec.opts')
 end
