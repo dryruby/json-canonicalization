@@ -33,9 +33,29 @@ class Numeric
     if num < 0
       num, sign = -num, '-'
     end
-    native_rep = "%.15E" % num
-    decimal, exponential = native_rep.split('E')
-    exp_val = exponential.to_i
+    # Decompose into the shortest decimal digit sequence that round-trips,
+    # per RFC 8785 §3.2.2.3 (ECMAScript Number-to-String). Float#to_s already
+    # yields that shortest sequence; the previous "%.15E" gave only 16
+    # significant digits and could not round-trip doubles that need 17
+    # (e.g. 0.1 + 0.2). `decimal` is normalised to a single leading digit and
+    # `exp_val` is the power of ten of that digit, matching the shape the
+    # formatting below expects.
+    rep = num.to_s
+    if rep =~ /e/i
+      mantissa, power = rep.split(/e/i)
+      int_part, frac_part = mantissa.split('.')
+      digits = int_part + frac_part.to_s
+      exp_val = power.to_i
+    else
+      int_part, frac_part = rep.split('.')
+      all_digits = int_part + frac_part.to_s
+      first = (all_digits =~ /[1-9]/) || all_digits.length - 1
+      exp_val = int_part.length - 1 - first
+      digits = all_digits[first..]
+    end
+    digits = digits.sub(/0+\z/, '')
+    digits = '0' if digits.empty?
+    decimal = digits[0] + '.' + (digits.length > 1 ? digits[1..] : '0')
     exponential = exp_val > 0 ? ('+' + exp_val.to_s) : exp_val.to_s
 
     integral, fractional = decimal.split('.')
